@@ -2,12 +2,6 @@
 'use strict';
 /* ---------- shared helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
- const skipLink=document.createElement('a');
- skipLink.className='skip-link';
- skipLink.href='#main-content';
- skipLink.textContent=document.documentElement.lang==='ar'?'تخطّي إلى المحتوى':'Skip to content';
- document.body.insertBefore(skipLink,document.body.firstChild);
- document.querySelectorAll('main').forEach(main=>main.id|| (main.id='main-content'));
 const T=(en,ar)=>`<span class="en">${en}</span><span class="ar">${ar}</span>`;
 const ICON_PATHS={
  youtube:'<path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.8V8.2l6.5 3.8-6.5 3.8Z"/>',
@@ -198,21 +192,11 @@ const setMenuOpen=open=>{
  burger.setAttribute('aria-expanded',String(open));
  document.body.classList.toggle('menu-open',open);
  updateBurgerLabel();
- if(open&&innerWidth<=1120){
-  requestAnimationFrame(()=>$$('a,button',menu).find(control=>control.offsetParent!==null)?.focus());
- }
 };
 if(burger&&menu)burger.addEventListener('click',()=>setMenuOpen(!menu.classList.contains('open')));
 if(menu)$$('#menu a').forEach(a=>a.addEventListener('click',()=>setMenuOpen(false)));
 addEventListener('keydown',event=>{
  if(event.key==='Escape'&&menu&&menu.classList.contains('open')){setMenuOpen(false);if(burger)burger.focus()}
- if(event.key==='Tab'&&menu&&menu.classList.contains('open')&&innerWidth<=1120){
-  const controls=$$('a,button,input,textarea,[tabindex]:not([tabindex="-1"])',menu).filter(control=>control.offsetParent!==null&&!control.disabled);
-  if(!controls.length)return;
-  const first=controls[0],last=controls[controls.length-1];
-  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
- }
 });
 document.addEventListener('pointerdown',event=>{
  if(menu&&burger&&nav&&menu.classList.contains('open')&&!nav.contains(event.target))setMenuOpen(false);

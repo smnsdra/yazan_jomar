@@ -10,25 +10,6 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 
 body{background:var(--char);color:var(--ivory);font:300 17px/1.8 var(--sans);overflow-x:hidden}
 
-.skip-link{
-  position:fixed;
-  z-index:120;
-  top:10px;
-  left:10px;
-  transform:translateY(-180%);
-  padding:.7em 1em;
-  border:1px solid var(--amber);
-  background:var(--char);
-  color:var(--ivory);
-  transition:transform .25s ease;
-}
-
-.skip-link:focus{
-  transform:translateY(0);
-  outline:2px solid var(--amber);
-  outline-offset:3px;
-}
-
 html[lang=ar] body{line-height:2}
 
 img,video{max-width:100%;display:block}

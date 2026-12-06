@@ -22,6 +22,8 @@
 .page-teaching .instr p{max-width:58ch}
 .page-teaching .orgs{max-width:980px;gap:0}
 .page-teaching .orgs li{padding:10px 16px;border:0;border-bottom:1px solid var(--line);margin-inline-end:22px}
+.page-teaching .orgs.marquee-track{max-width:none;gap:0}
+.page-teaching .orgs.marquee-track li{flex:0 0 auto;padding:16px clamp(18px,2.4vw,36px);border:0;border-inline-end:1px solid rgba(228,232,235,.16);margin:0;font-size:clamp(.95rem,1.5vw,1.15rem);white-space:nowrap}
 .page-teaching .oudeen{position:relative;max-width:920px;margin:clamp(4rem,8vw,7rem) 0 0 auto;background:rgba(11,74,90,.25);border:1px solid rgba(228,232,235,.13);backdrop-filter:blur(10px)}
 html[dir=rtl] .page-teaching .oudeen{margin-inline:0 auto}
 .page-teaching .oudeen::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:2px;background:var(--amber);box-shadow:0 0 18px rgba(217,147,59,.4)}

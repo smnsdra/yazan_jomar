@@ -24,11 +24,8 @@
 - Checked all JavaScript files with Node's syntax checker.
 - Parsed the new stylesheet for CSS syntax errors.
 - Verified that the new stylesheet and interaction layer are included on all seven pages.
-- Tested every page at desktop and mobile widths with Playwright; all checked views remained free of horizontal overflow.
-- Verified mobile navigation opening, keyboard Escape behavior, and menu focus behavior.
-- Verified the shared skip-link, lightbox, language switch, and carousel structures in the rendered pages.
 
 ## Notes
 - The site remains a static HTML/CSS/JavaScript project; no framework or heavy dependency was introduced.
 - Existing audio and video files and their playback implementations were preserved.
-- The contact form has no remote form endpoint; it opens the visitor's mail application with the submitted details.
+- Browser-based visual testing was not completed in this environment. Please open the pages locally and check the supplied media on the target browsers/devices before deployment.

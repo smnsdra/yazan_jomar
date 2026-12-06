@@ -12,14 +12,153 @@ const REL=[
  {id:'amfakker',en:'عم فكر فل عم فكر ضل',ar:'عم فكر فل عم فكر ضل',dEn:'Yazan contributed to the composition and arrangement. Lyrics by Rami Koussa.',dAr:'شارك يزن في التلحين والتوزيع الموسيقي. الكلمات: رامي كوسا.',tag:['Nabad Band','فرقة نبض']},
  {id:'madfoun',en:'What Is Buried Must Remain',ar:'ما دُفن يجب أن يبقى',dEn:'A film project featuring Yazan’s musical contribution through studio-based music work.',dAr:'مشروع سينمائي ساهم فيه يزن من خلال العمل الموسيقي داخل الاستوديو.',tag:['Film Music · 2022','الموسيقى السينمائية · 2022'],noAudio:true}];
 
+const playIcon=iconSVG('play','p1'),pauseIcon=iconSVG('pause','p2');
+const formatTime=seconds=>isFinite(seconds)?Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0'):'0:00';
+const localizedText=(en,ar)=>document.documentElement.dir==='rtl'?ar:en;
+const BAR_COUNT=72;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let audioContext;
+
+const attachWaveformPlayer=(media,host,release)=>{
+ const isVideo=media instanceof HTMLVideoElement;
+ const controls=document.createElement('div');
+ controls.className='waveform-controls';
+ controls.innerHTML=`<div class="ctl"><button class="play" type="button">${playIcon}${pauseIcon}</button><span class="t cur">0:00</span><div class="waveform-track"><canvas aria-hidden="true"></canvas><input class="prog" type="range" min="0" max="1000" value="0"></div><span class="t dur">0:00</span><button class="media-mute" type="button"></button>${isVideo?'<button class="media-fullscreen" type="button"></button>':''}</div>`;
+ host.append(controls);
+ media.controls=false;
+
+ const canvas=$('canvas',controls),context=canvas.getContext('2d'),button=$('.play',controls),progress=$('.prog',controls),current=$('.cur',controls),duration=$('.dur',controls),mute=$('.media-mute',controls);
+ const track=$('.waveform-track',controls);
+ let analyser,data,animationFrame,pendingSeek=null;
+ const seed=Array.from(media.currentSrc||media.src).reduce((total,character)=>total+character.charCodeAt(0),0);
+ const heights=Array.from({length:BAR_COUNT},(_,index)=>{
+  const envelope=.24+.76*Math.abs(Math.sin(index*.115+seed*.013));
+  const detail=.3+.7*Math.abs(Math.sin((index+seed)*12.9898)*Math.cos((index+seed)*4.1414));
+  return Math.max(.16,envelope*detail);
+ });
+ const resizeCanvas=()=>{
+  const rect=track.getBoundingClientRect(),ratio=devicePixelRatio||1;
+  canvas.width=Math.round(rect.width*ratio);
+  canvas.height=Math.round(rect.height*ratio);
+ };
+ const drawWaveform=()=>{
+  const width=canvas.width,height=canvas.height;
+  if(!width||!height)return;
+  context.clearRect(0,0,width,height);
+  const animate=analyser&&!media.paused&&!reducedMotion.matches;
+  if(animate)analyser.getByteFrequencyData(data);
+  const barWidth=width/BAR_COUNT,played=pendingSeek!==null?pendingSeek:media.duration?media.currentTime/media.duration:0;
+  for(let index=0;index<BAR_COUNT;index++){
+   let value=heights[index];
+   if(animate){
+    const bin=Math.floor(Math.pow(index/BAR_COUNT,1.6)*data.length*.7);
+    value=Math.max(.16,value*.4+(data[bin]/255)*.75);
+   }
+   const barHeight=Math.max(2,value*height*.86);
+   context.fillStyle=index/BAR_COUNT<=played?'rgba(217,147,59,.95)':'rgba(228,232,235,.3)';
+   context.fillRect(index*barWidth+barWidth*.2,(height-barHeight)/2,barWidth*.6,barHeight);
+  }
+  if(animate)animationFrame=requestAnimationFrame(drawWaveform);
+ };
+ const updateControls=()=>{
+  const isPlaying=!media.paused&&!media.ended;
+  const currentTime=pendingSeek!==null&&media.duration?pendingSeek*media.duration:media.currentTime;
+  controls.classList.toggle('is-playing',isPlaying);
+  button.setAttribute('aria-label',localizedText(isPlaying?'Pause':'Play',isPlaying?'إيقاف مؤقت':'تشغيل'));
+  progress.setAttribute('aria-label',localizedText('Seek playback','تحريك التشغيل'));
+  current.textContent=formatTime(currentTime);
+  duration.textContent=formatTime(media.duration);
+  if(pendingSeek===null)progress.value=media.duration?media.currentTime/media.duration*1000:0;
+  progress.setAttribute('aria-valuetext',`${formatTime(currentTime)} / ${formatTime(media.duration)}`);
+  mute.textContent=localizedText(media.muted?'Unmute':'Mute',media.muted?'إلغاء الكتم':'كتم');
+  mute.setAttribute('aria-label',localizedText(media.muted?'Unmute audio':'Mute audio',media.muted?'إلغاء كتم الصوت':'كتم الصوت'));
+  if(fullscreen)fullscreen.setAttribute('aria-label',localizedText('Fullscreen','ملء الشاشة'));
+  drawWaveform();
+ };
+ const setupAnalyser=()=>{
+  if(analyser||reducedMotion.matches||!location.protocol.startsWith('http'))return;
+  try{
+   audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+   const source=audioContext.createMediaElementSource(media);
+   analyser=audioContext.createAnalyser();
+   analyser.fftSize=512;
+   analyser.smoothingTimeConstant=.8;
+   data=new Uint8Array(analyser.frequencyBinCount);
+   source.connect(analyser);
+   analyser.connect(audioContext.destination);
+  }catch(error){console.error('Unable to create media waveform analyser.',error)}
+ };
+ const play=async()=>{
+  if(media.paused){
+   setupAnalyser();
+   if(audioContext&&audioContext.state==='suspended'){
+    try{await audioContext.resume()}catch(error){console.error('Unable to resume audio analysis.',error)}
+   }
+   try{await media.play()}catch(error){if(error.name!=='AbortError')console.error('Unable to play media.',error)}
+  }else media.pause();
+ };
+ button.addEventListener('click',play);
+ media.addEventListener('click',()=>{if(isVideo)play()});
+ $('.media-mute',controls).addEventListener('click',()=>{media.muted=!media.muted;updateControls()});
+ const fullscreen=$('.media-fullscreen',controls);
+ if(fullscreen)fullscreen.addEventListener('click',()=>{
+  if(media.requestFullscreen)media.requestFullscreen().catch(error=>console.error('Unable to enter fullscreen.',error));
+ });
+ progress.addEventListener('input',()=>{
+  if(media.duration){
+   pendingSeek=Number(progress.value)/1000;
+   media.currentTime=pendingSeek*media.duration;
+  }
+  updateControls();
+ });
+ media.addEventListener('seeked',()=>{pendingSeek=null;updateControls()});
+ media.addEventListener('loadstart',()=>{pendingSeek=null;updateControls()});
+ media.addEventListener('play',()=>{
+  $$('audio,video').forEach(other=>{if(other!==media)other.pause()});
+  if(release){
+   release.classList.add('playing','spinning');
+   $('.vinyl',release).style.animationPlayState='running';
+  }
+  updateControls();
+ });
+ media.addEventListener('playing',()=>{cancelAnimationFrame(animationFrame);drawWaveform()});
+ media.addEventListener('pause',()=>{
+  cancelAnimationFrame(animationFrame);
+  if(release){
+   release.classList.remove('playing');
+   $('.vinyl',release).style.animationPlayState='paused';
+  }
+  updateControls();
+ });
+ media.addEventListener('ended',()=>{
+  media.currentTime=0;
+  if(release){
+   release.classList.remove('playing','spinning');
+   $('.vinyl',release).style.animationPlayState='';
+  }
+  updateControls();
+ });
+ ['loadedmetadata','durationchange','timeupdate','volumechange'].forEach(event=>media.addEventListener(event,updateControls));
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(()=>{resizeCanvas();drawWaveform()});
+  observer.observe(track);
+ }else addEventListener('resize',()=>{resizeCanvas();drawWaveform()});
+ document.addEventListener('musicpanelchange',()=>{
+  if(track.getBoundingClientRect().width){resizeCanvas();drawWaveform()}
+ });
+ if(isVideo)media.preload=media.preload||'metadata';
+ updateControls();
+};
+
 const renderVideoCarousel=(container,items,label)=>{
  if(!container||!items.length)return;
  container.classList.add('video-carousel');
  container.setAttribute('role','region');
  container.setAttribute('aria-roledescription','carousel');
  container.setAttribute('aria-label',label);
- container.innerHTML=`<div class="video-feature"><div class="video-screen"><video class="video-player" controls preload="metadata" playsinline></video></div><div class="video-caption"><p class="eyebrow">${T('Featured recording','تسجيل مختار')}</p><p class="video-count" aria-live="polite"></p><h4 class="video-title"></h4><p class="video-description"></p></div></div><div class="video-collection"><button class="video-step video-previous" type="button" aria-label="Previous video">${iconSVG('arrow-left')}</button><div class="video-items" role="group" aria-label="Choose a video"></div><button class="video-step video-next" type="button" aria-label="Next video">${iconSVG('arrow-right')}</button>${autoplayControl}</div><div class="carousel-progress" aria-hidden="true"><span></span></div>`;
+ container.innerHTML=`<div class="video-feature"><div class="video-screen"><video class="video-player" preload="metadata" playsinline></video></div><div class="video-caption"><p class="eyebrow">${T('Featured recording','تسجيل مختار')}</p><p class="video-count" aria-live="polite"></p><h4 class="video-title"></h4><p class="video-description"></p></div></div><div class="video-collection"><button class="video-step video-previous" type="button" aria-label="Previous video">${iconSVG('arrow-left')}</button><div class="video-items" role="group" aria-label="Choose a video"></div><button class="video-step video-next" type="button" aria-label="Next video">${iconSVG('arrow-right')}</button>${autoplayControl}</div><div class="carousel-progress" aria-hidden="true"><span></span></div>`;
  const player=$('.video-player',container),title=$('.video-title',container),description=$('.video-description',container),count=$('.video-count',container),itemsNode=$('.video-items',container);
+ attachWaveformPlayer(player,$('.video-screen',container));
  let active=-1,dragStartX=null,dragStartScroll=0,dragged=false;
  const setActive=index=>{
   const next=Math.max(0,Math.min(index,items.length-1));
@@ -82,6 +221,7 @@ if(tabs.length){
    const panel=document.getElementById(tab.getAttribute('aria-controls'));
    if(panel)panel.hidden=!selected;
   });
+  document.dispatchEvent(new Event('musicpanelchange'));
   if(moveFocus)activeTab.focus();
  };
  tabs.forEach((tab,index)=>{
@@ -102,98 +242,23 @@ if(tabs.length){
  activateTab(selectedIndex<0?0:selectedIndex);
 }
 
-const playIcon=iconSVG('play','p1'),pauseIcon=iconSVG('pause','p2');
 const releases=$('#releases');
 if(releases)releases.innerHTML=REL.map(release=>`<article class="rel" data-id="${release.id}">
 <div class="sleeve"><div class="vinyl"></div><img class="cover" src="img/covers/${release.id}.webp" alt="${release.en}"></div>
 <div><p class="eyebrow">${T(release.tag[0],release.tag[1])}</p><h4>${T(release.en,release.ar)}</h4>${release.alt?`<p class="alt">${release.alt}</p>`:''}<p>${T(release.dEn,release.dAr)}</p><p class="small">Yazan Jomar · يزن جومر</p>
-<div class="player">${release.noAudio?`<span class="soon">${T('Audio coming soon','الصوت قريبًا')}</span>`:`<canvas aria-hidden="true"></canvas><div class="ctl"><button class="play" aria-label="Play / Pause">${playIcon}${pauseIcon}</button><span class="t cur">0:00</span><input class="prog" type="range" min="0" max="1000" value="0" aria-label="Progress"><span class="t dur">0:00</span></div><audio preload="none" src="media/audio/${release.id}.mp3"></audio>`}</div></div></article>`).join('');
-const formatTime=seconds=>isFinite(seconds)?Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0'):'0:00';
-let audioContext,currentAudio=null;
-const canAnalyzeAudio=location.protocol.startsWith('http');
-const BAR_COUNT=72;
+<div class="player">${release.noAudio?`<span class="soon">${T('Audio coming soon','الصوت قريبًا')}</span>`:`<audio preload="metadata" src="media/audio/${release.id}.mp3"></audio>`}</div></div></article>`).join('');
 $$('.rel').forEach(release=>{
  const audio=$('audio',release);
  if(!audio)return;
- const canvas=$('canvas',release),context=canvas.getContext('2d'),button=$('.play',release),progress=$('.prog',release);
- let analyser,data,animationFrame;
- const resizeCanvas=()=>{
-  const ratio=devicePixelRatio||1;
-  canvas.width=canvas.clientWidth*ratio;
-  canvas.height=canvas.clientHeight*ratio;
- };
- const drawWaveform=()=>{
-  const width=canvas.width,height=canvas.height,barWidth=width/BAR_COUNT;
-  context.clearRect(0,0,width,height);
-  if(!analyser||audio.paused)return;
-  analyser.getByteFrequencyData(data);
-  for(let index=0;index<BAR_COUNT;index++){
-   const bin=Math.floor(Math.pow(index/BAR_COUNT,1.6)*data.length*.7),value=data[bin]/255;
-   context.fillStyle=`rgba(217,147,59,${.35+value*.65})`;
-   const barHeight=Math.max(1,value*height*.82);
-   context.fillRect(index*barWidth+barWidth*.2,(height-barHeight)/2,barWidth*.6,barHeight);
-  }
-  animationFrame=requestAnimationFrame(drawWaveform);
- };
- const setupAnalyser=()=>{
-  if(analyser||!canAnalyzeAudio)return;
-  try{
-   audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
-   const source=audioContext.createMediaElementSource(audio);
-   analyser=audioContext.createAnalyser();
-   analyser.fftSize=512;
-   analyser.smoothingTimeConstant=.8;
-   data=new Uint8Array(analyser.frequencyBinCount);
-   source.connect(analyser);
-   analyser.connect(audioContext.destination);
-  }catch(error){analyser=null}
- };
- const togglePlayback=async()=>{
-  if(audio.paused){
-   if(currentAudio&&currentAudio!==audio)currentAudio.pause();
-   setupAnalyser();
-   if(audioContext&&audioContext.state==='suspended')await audioContext.resume();
-   try{await audio.play()}catch(error){return}
-  }else audio.pause();
- };
- button.addEventListener('click',togglePlayback);
- canvas.addEventListener('click',event=>{
-  if(!audio.duration)return;
-  const rect=canvas.getBoundingClientRect(),position=(event.clientX-rect.left)/rect.width;
-  audio.currentTime=position*audio.duration;
-  drawWaveform();
- });
- audio.addEventListener('playing',()=>{
-  currentAudio=audio;
-  release.classList.add('playing','spinning');
-  $('.vinyl',release).style.animationPlayState='running';
-  cancelAnimationFrame(animationFrame);
-  drawWaveform();
- });
- audio.addEventListener('pause',()=>{
-  release.classList.remove('playing');
-  $('.vinyl',release).style.animationPlayState='paused';
-  cancelAnimationFrame(animationFrame);
-  drawWaveform();
- });
- audio.addEventListener('ended',()=>{
-  audio.currentTime=0;
-  release.classList.remove('playing','spinning');
-  $('.vinyl',release).style.animationPlayState='';
-  drawWaveform();
- });
- audio.addEventListener('loadedmetadata',()=>{$('.dur',release).textContent=formatTime(audio.duration);drawWaveform()});
- audio.addEventListener('timeupdate',()=>{
-  $('.cur',release).textContent=formatTime(audio.currentTime);
-  progress.value=audio.duration?audio.currentTime/audio.duration*1000:0;
- });
- progress.addEventListener('input',()=>{
-  if(audio.duration)audio.currentTime=progress.value/1000*audio.duration;
-  drawWaveform();
- });
- audio.preload='metadata';
- resizeCanvas();
- drawWaveform();
- addEventListener('resize',()=>{resizeCanvas();drawWaveform()});
+ attachWaveformPlayer(audio,$('.player',release),release);
 });
+
+const featuredVideo=$('.featured-perf video');
+if(featuredVideo){
+ const featuredMedia=document.createElement('div');
+ featuredMedia.className='featured-media';
+ featuredVideo.before(featuredMedia);
+ featuredMedia.append(featuredVideo);
+ attachWaveformPlayer(featuredVideo,featuredMedia);
+}
 })();
