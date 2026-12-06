@@ -114,6 +114,8 @@ html[dir=rtl] .page-music .studio-still{margin-inline:0 auto}
 @keyframes spinr{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
 .vinyl{animation:none!important}
+.rel.playing .vinyl{animation:spin 3.2s linear infinite!important}
+html[dir=rtl] .rel.playing .vinyl{animation-name:spinr!important}
 }
 @media(max-width:600px){
 .page-music .rel{gap:22px}

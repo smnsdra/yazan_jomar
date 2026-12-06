@@ -8,7 +8,7 @@ const STUDIO=[["fadelchaker_houssamsaabi"],["omar_sabbagh_studio"]];
 const REL=[
  {id:'hallucinations',en:'Hallucinations',ar:'هلوسات',dEn:'An original instrumental composition by Yazan Jomar.',dAr:'مقطوعة موسيقية آلية من تأليف يزن جومر.',tag:['Original composition','مقطوعة أصلية']},
  {id:'yatoul',en:'يطول عمرك أم زياد',ar:'يطول عمرك أم زياد',dEn:'Yazan contributed to the composition and arrangement.',dAr:'شارك يزن في التلحين والتوزيع الموسيقي.',tag:['Nabad Band','فرقة نبض']},
- {id:'lira',en:'الليرة',ar:'الليرة',alt:'الدهب بحاله ملبك',dEn:'A musical work from Nabad Band’s repertoire.',dAr:'عمل موسيقي من أعمال فرقة نبض.',tag:['Nabad Band','فرقة نبض']},
+ {id:'lira',en:'الليرة',ar:'الليرة',dEn:'A musical work from Nabad Band’s repertoire. Lyrics by Mona Al-Sheikh Ibrahim.',dAr:'عمل موسيقي من أعمال فرقة نبض. كلمات الأغنية: منى الشيخ إبراهيم.',tag:['Nabad Band','فرقة نبض']},
  {id:'amfakker',en:'عم فكر فل عم فكر ضل',ar:'عم فكر فل عم فكر ضل',dEn:'Yazan contributed to the composition and arrangement. Lyrics by Rami Koussa.',dAr:'شارك يزن في التلحين والتوزيع الموسيقي. الكلمات: رامي كوسا.',tag:['Nabad Band','فرقة نبض']},
  {id:'madfoun',en:'What Is Buried Must Remain',ar:'ما دُفن يجب أن يبقى',dEn:'A film project featuring Yazan’s musical contribution through studio-based music work.',dAr:'مشروع سينمائي ساهم فيه يزن من خلال العمل الموسيقي داخل الاستوديو.',tag:['Film Music · 2022','الموسيقى السينمائية · 2022'],noAudio:true}];
 

@@ -15,7 +15,7 @@ body::before{opacity:.56;background:radial-gradient(ellipse 35rem 28rem at 16% 2
 main{min-height:65vh}
 .nav{padding-block:12px;background:rgba(12,17,20,.56);border-bottom:1px solid rgba(228,232,235,.1);backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%)}
 .nav.solid{background:rgba(12,17,20,.9);box-shadow:0 12px 42px rgba(0,0,0,.18)}
-.brand iframe{width:150px;height:58px}
+.brand iframe{width:150px;height:58px;background:radial-gradient(circle closest-side,rgba(217,147,59,.3),transparent);filter:drop-shadow(0 0 16px rgba(217,147,59,.16))}
 .nav nav{gap:clamp(10px,1.45vw,22px);font-size:.74rem}
 .nav nav a:not(.cta){padding:8px 0;opacity:.78}
 .nav nav a.active,.nav nav a:hover{opacity:1;color:var(--champagne)}
@@ -162,7 +162,7 @@ html[lang=ar] .home-hero .hero-description p{letter-spacing:0;font-size:1rem}
 footer{position:relative;isolation:isolate;overflow:hidden;padding:clamp(45px,7vw,90px) var(--pad) 42px;background:linear-gradient(180deg,rgba(15,18,21,0),rgba(7,12,14,.68));border-top:1px solid rgba(228,232,235,.07)}
 footer::before{content:"";position:absolute;z-index:-1;inset:auto -10% -45%;height:350px;background:radial-gradient(ellipse,rgba(11,74,90,.2),transparent 68%);pointer-events:none}
 footer>svg{height:clamp(36px,5vw,65px);opacity:.6;margin-bottom:clamp(32px,5vw,58px)}
-footer .footer-logo{width:190px;height:76px;filter:drop-shadow(0 0 20px rgba(217,147,59,.12))}
+footer .footer-logo{width:190px;height:76px;background:radial-gradient(circle closest-side,rgba(217,147,59,.3),transparent);filter:drop-shadow(0 0 16px rgba(217,147,59,.16))}
 .footer-social{gap:clamp(18px,3vw,38px);margin-top:20px}
 .footer-social a{font-size:.76rem;letter-spacing:.12em;padding-bottom:5px;border-color:rgba(217,147,59,.55)}
 footer .small{font-size:.68rem;letter-spacing:.12em;color:rgba(228,232,235,.46);margin-top:1.5rem}
