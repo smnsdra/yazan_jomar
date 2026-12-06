@@ -18,17 +18,21 @@ html,body{height:100%;background:var(--char);color:var(--ivory);overflow:hidden}
    radial-gradient(80% 60% at 100% 100%,rgba(53,61,30,.35),transparent 70%),var(--char)}
 .glow{position:absolute;left:50%;top:50%;width:min(92vw,1100px);aspect-ratio:3/1;transform:translate(-50%,-52%);
   background:radial-gradient(closest-side,rgba(217,147,59,.16),transparent);filter:blur(30px);opacity:0;animation:none}
-.logo{position:relative;width:min(88vw,1000px);height:auto;display:block;overflow:visible}
+.logo-lockup{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,.8vw,10px);width:min(88vw,1000px)}
+.logo{position:relative;width:100%;height:auto;display:block;overflow:visible}
+.logo-signature{color:var(--ivory);font:500 clamp(8px,1.2vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.18em;white-space:nowrap}
 button{position:absolute;right:20px;bottom:18px;background:none;border:1px solid rgba(228,232,235,.28);color:rgba(228,232,235,.7);
   padding:8px 14px;border-radius:999px;font:12px system-ui;cursor:pointer;letter-spacing:.08em}
 button:hover,button:focus-visible{border-color:var(--amber);color:var(--amber);outline:none}
 .embedded,.embedded body,.embedded .stage{background:transparent}
+.embedded .logo-lockup{width:min(84vw,1000px)}
 .embedded .glow,.embedded button{display:none}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
   <div class="glow" id="glow"></div>
+  <div class="logo-lockup">
   <svg class="logo" id="logo" viewBox="233.5 400.5 1927.1 666.1" role="img" aria-label="Yazan Jomar — يزن جومر" xmlns="http://www.w3.org/2000/svg">
     <title>Yazan Jomar — يزن جومر</title>
     <defs>
@@ -91,6 +95,8 @@ button:hover,button:focus-visible{border-color:var(--amber);color:var(--amber);o
     <path id="dots" fill="url(#shine)" d="M1391.23,984.25C1381.24,973.94 1373.06,965.05 1373.05,964.50C1373.04,963.95 1376.06,960.29 1379.76,956.36C1383.47,952.43 1391.42,943.98 1397.44,937.57C1403.99,930.59 1409.02,926.03 1409.97,926.21C1410.84,926.37 1415.73,931.11 1420.83,936.74C1425.94,942.37 1433.47,950.47 1437.56,954.74L1445.00,962.50L1456.03,951.00C1462.09,944.67 1469.81,936.46 1473.17,932.75C1476.54,929.04 1479.83,926.00 1480.48,926.00C1481.14,926.00 1483.64,928.14 1486.05,930.75C1488.45,933.36 1496.65,941.96 1504.26,949.86C1511.87,957.75 1517.96,964.55 1517.80,964.97C1517.33,966.15 1481.65,1003.00 1480.98,1003.00C1480.64,1003.00 1472.54,995.12 1462.97,985.50C1453.40,975.88 1445.06,968.00 1444.44,968.00C1443.82,968.00 1436.15,975.87 1427.40,985.48C1418.66,995.09 1411.02,1002.97 1410.44,1002.98C1409.86,1002.99 1401.21,994.56 1391.23,984.25Z" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>
 
   </svg>
+  <span class="logo-signature">Yazan Jomar</span>
+  </div>
   <button id="replay" type="button" aria-label="Replay logo animation">↻ REPLAY</button>
 </div>
 
@@ -100,6 +106,26 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L={rect:$('lwRect'),edge:$('lwEdge'),sw:$('swashStroke'),aw:$('awRect'),ae:$('awEdge'),
   vib:[$('vib0'),$('vib1'),$('vib2')],tear:$('tear'),dots:$('dots'),shine:$('shine'),glow:$('glow')};
+const svg=$('logo'),svgNS='http://www.w3.org/2000/svg';
+const arabicPath=svg.querySelector('g[mask="url(#mArabic)"] path');
+const arabicClip=document.createElementNS(svgNS,'clipPath');
+arabicClip.id='logoNavyDetail';
+arabicClip.setAttribute('clipPathUnits','userSpaceOnUse');
+const clipShape=arabicPath.cloneNode(false);
+clipShape.removeAttribute('fill');
+arabicClip.append(clipShape);
+svg.querySelector('defs').append(arabicClip);
+const detailGroup=document.createElementNS(svgNS,'g');
+detailGroup.setAttribute('mask','url(#mArabic)');
+detailGroup.setAttribute('clip-path','url(#logoNavyDetail)');
+const detailRect=document.createElementNS(svgNS,'rect');
+detailRect.setAttribute('x','1570');
+detailRect.setAttribute('y','665');
+detailRect.setAttribute('width','210');
+detailRect.setAttribute('height','270');
+detailRect.setAttribute('fill','#0B4A5A');
+detailGroup.append(detailRect);
+svg.append(detailGroup);
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const seg=(t,a,b)=>clamp((t-a)/(b-a));
 const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;

@@ -14,15 +14,6 @@
   if(target===current){link.classList.add('active');link.setAttribute('aria-current','page')}
  });
 
- // An original, restrained string-line drawing on the homepage hero.
- const hero=document.querySelector('.home-hero');
- if(hero){
-  const ornament=document.createElement('div');
-  ornament.className='hero-oud-strings';ornament.setAttribute('aria-hidden','true');
-  ornament.innerHTML='<svg viewBox="0 0 520 430" fill="none"><g stroke="currentColor" stroke-width="1"><path d="M275 8C256 91 238 151 205 204C173 256 166 317 206 365C247 414 339 415 384 365C428 315 420 254 388 204C354 151 337 91 318 8"/><path d="M296 18V374M281 18L245 365M311 18L350 365M266 18L222 357M326 18L373 357"/><circle cx="296" cy="292" r="44"/><circle cx="296" cy="292" r="30"/><circle cx="296" cy="292" r="8"/><path d="M246 365Q296 390 346 365"/></g></svg>';
-  hero.appendChild(ornament);
- }
-
  // Keyboard navigation for the existing photo carousels.
  document.querySelectorAll('.image-carousel').forEach(gallery=>{
   gallery.addEventListener('keydown',event=>{
